@@ -1,0 +1,557 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Agile Solutions — Capacity Report H1 2026</title>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --bg: #F1F5F9;
+      --surface: #FFFFFF;
+      --border: #E2E8F0;
+      --text: #0F172A;
+      --muted: #64748B;
+      --green: #16A34A;  --green-bg: #F0FDF4;
+      --orange: #EA580C; --orange-bg: #FFF7ED;
+      --gray: #64748B;   --gray-bg: #F8FAFC;
+      --blue: #2563EB;   --blue-bg: #EFF6FF;
+      --purple: #7C3AED; --purple-bg: #F5F3FF;
+      --red: #DC2626;    --red-bg: #FEF2F2;
+    }
+    html { scroll-behavior: smooth; }
+    body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif; background: var(--bg); color: var(--text); line-height: 1.5; }
+
+    /* HEADER */
+    header {
+      background: #0F172A; padding: 0 36px; height: 56px;
+      display: flex; align-items: center; justify-content: space-between;
+      position: sticky; top: 0; z-index: 50;
+    }
+    .hd-left { display: flex; align-items: center; gap: 14px; }
+    .hd-badge { background: #1E40AF; color: #BFDBFE; font-size: 11px; font-weight: 700; letter-spacing: .8px; padding: 3px 8px; border-radius: 4px; text-transform: uppercase; }
+    .hd-title { color: #F1F5F9; font-size: 14px; font-weight: 500; }
+    .hd-meta { color: #475569; font-size: 12px; }
+    nav { display: flex; gap: 4px; }
+    nav a { color: #94A3B8; font-size: 12px; padding: 5px 10px; border-radius: 5px; text-decoration: none; transition: all .15s; }
+    nav a:hover { color: #F1F5F9; background: #1E293B; }
+
+    /* LAYOUT */
+    main { max-width: 1100px; margin: 0 auto; padding: 32px 20px 80px; }
+
+    .section-title { font-size: 19px; font-weight: 700; margin-bottom: 4px; }
+    .section-sub { font-size: 13px; color: var(--muted); margin-bottom: 20px; }
+
+    section { margin-bottom: 52px; }
+
+    .card { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; }
+
+    /* STAT CARDS */
+    .stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin-bottom: 40px; }
+    .sc {
+      background: var(--surface); border: 1px solid var(--border); border-radius: 12px;
+      padding: 22px 20px; display: flex; flex-direction: column; gap: 6px;
+    }
+    .sc-label { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .8px; color: var(--muted); }
+    .sc-value { font-size: 44px; font-weight: 800; line-height: 1; text-decoration: none; }
+    .sc-value:hover { opacity: .7; }
+    .sc-desc { font-size: 12px; color: var(--muted); }
+
+    /* CHART ROW */
+    .chart-row { display: grid; gap: 16px; }
+    .chart-row.halves { grid-template-columns: 1fr 1fr; }
+    .chart-row.thirds  { grid-template-columns: 1fr 1fr 1fr; }
+    .chart-row.wide-narrow { grid-template-columns: 3fr 2fr; }
+
+    .chart-box { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 22px 22px 18px; }
+    .cb-title { font-size: 14px; font-weight: 600; margin-bottom: 2px; }
+    .cb-sub { font-size: 12px; color: var(--muted); margin-bottom: 16px; }
+    .chart-wrap { position: relative; }
+
+    /* BUSINESS / INTERNAL TABS */
+    .bi-wrap { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+    .bi-card {
+      background: var(--surface); border: 2px solid var(--border); border-radius: 12px; padding: 22px;
+      display: flex; flex-direction: column; gap: 14px;
+    }
+    .bi-card.business { border-color: #BFDBFE; }
+    .bi-card.internal { border-color: #DDD6FE; }
+    .bi-header { display: flex; align-items: flex-start; justify-content: space-between; }
+    .bi-type { font-size: 12px; font-weight: 700; letter-spacing: .6px; text-transform: uppercase; }
+    .bi-type.business { color: var(--blue); }
+    .bi-type.internal { color: var(--purple); }
+    .bi-name { font-size: 16px; font-weight: 700; margin-top: 2px; }
+    .bi-note { font-size: 12px; color: var(--muted); line-height: 1.5; }
+    .bi-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+    .bi-stat { text-align: center; }
+    .bi-stat-val { font-size: 26px; font-weight: 800; line-height: 1; text-decoration: none; display: block; }
+    .bi-stat-val:hover { opacity: .7; }
+    .bi-stat-lbl { font-size: 11px; color: var(--muted); margin-top: 2px; }
+    .rate-bar-wrap { display: flex; flex-direction: column; gap: 8px; }
+    .rate-row { display: flex; flex-direction: column; gap: 4px; }
+    .rate-label { display: flex; justify-content: space-between; font-size: 12px; }
+    .rate-name { font-weight: 500; }
+    .rate-pct { font-weight: 700; }
+    .rate-bg { height: 8px; background: var(--border); border-radius: 4px; overflow: hidden; }
+    .rate-fill { height: 100%; border-radius: 4px; }
+
+    /* ICEBERG */
+    .iceberg-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+    .ice-card {
+      background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 16px;
+      display: flex; flex-direction: column; gap: 6px;
+      transition: box-shadow .15s;
+    }
+    .ice-card:hover { box-shadow: 0 4px 16px rgba(0,0,0,.07); }
+    .ice-top { display: flex; justify-content: space-between; align-items: flex-start; }
+    .ice-key { font-family: monospace; font-size: 12px; color: var(--blue); font-weight: 600; text-decoration: none; }
+    .ice-key:hover { text-decoration: underline; }
+    .ice-days { text-align: right; }
+    .ice-days-num { font-size: 28px; font-weight: 800; color: var(--orange); line-height: 1; }
+    .ice-days-lbl { font-size: 10px; color: var(--muted); font-weight: 500; }
+    .ice-summary { font-size: 13px; font-weight: 500; line-height: 1.4; flex: 1; }
+    .ice-meta { font-size: 11px; color: var(--muted); display: flex; justify-content: space-between; }
+
+    /* BACKLOG TABLE */
+    table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    thead th { text-align: left; padding: 9px 14px; font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .6px; color: var(--muted); border-bottom: 2px solid var(--border); white-space: nowrap; }
+    thead th.r { text-align: right; }
+    tbody tr { border-bottom: 1px solid var(--border); }
+    tbody tr:last-child { border-bottom: none; }
+    tbody tr:hover { background: var(--bg); }
+    tbody td { padding: 9px 14px; vertical-align: middle; }
+    tbody td.r { text-align: right; }
+
+    /* LINKS */
+    a.jl { color: inherit; text-decoration: none; font-weight: 600; border-bottom: 1.5px dashed currentColor; cursor: pointer; transition: opacity .1s; }
+    a.jl:hover { opacity: .65; }
+    a.mono { font-family: monospace; font-size: 12px; color: var(--blue); text-decoration: none; font-weight: 600; }
+    a.mono:hover { text-decoration: underline; }
+
+    /* PILLS */
+    .pill { display: inline-flex; align-items: center; gap: 4px; padding: 2px 9px; border-radius: 20px; font-size: 11px; font-weight: 600; white-space: nowrap; }
+    .pill-green  { background: var(--green-bg);  color: var(--green); }
+    .pill-orange { background: var(--orange-bg); color: var(--orange); }
+    .pill-blue   { background: var(--blue-bg);   color: var(--blue); }
+    .pill-gray   { background: var(--gray-bg);   color: var(--gray); border: 1px solid var(--border); }
+    .pill-red    { background: var(--red-bg);    color: var(--red); }
+    .pill-purple { background: var(--purple-bg); color: var(--purple); }
+
+    /* AGE BAR */
+    .age-bar-wrap { display: flex; align-items: center; gap: 8px; }
+    .age-bg { flex: 1; height: 6px; background: var(--border); border-radius: 3px; overflow: hidden; }
+    .age-fill { height: 100%; border-radius: 3px; }
+    .age-num { font-size: 12px; font-weight: 700; white-space: nowrap; }
+
+    /* ALERT */
+    .alert { border-radius: 10px; padding: 14px 18px; margin-bottom: 16px; font-size: 13.5px; line-height: 1.6; }
+    .alert-orange { background: var(--orange-bg); border: 1px solid #FED7AA; color: #7C2D12; }
+    .alert-red { background: var(--red-bg); border: 1px solid #FECACA; color: #7F1D1D; }
+
+    /* SIZE NOTE */
+    .size-note { background: var(--blue-bg); border: 1px solid #BFDBFE; border-radius: 10px; padding: 14px 18px; font-size: 12.5px; color: #1E3A5F; line-height: 1.6; margin-top: 16px; }
+
+    .footnote { font-size: 11.5px; color: var(--muted); margin-top: 12px; line-height: 1.7; }
+
+    @media (max-width: 860px) {
+      .stats { grid-template-columns: 1fr 1fr; }
+      .chart-row.halves, .chart-row.wide-narrow, .bi-wrap { grid-template-columns: 1fr; }
+      .iceberg-row { grid-template-columns: 1fr; }
+      nav { display: none; }
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="hd-left">
+    <span class="hd-badge">H1 2026</span>
+    <span class="hd-title">Agile Solutions — Capacity &amp; Workload Report</span>
+  </div>
+  <div style="display:flex;align-items:center;gap:20px">
+    <span class="hd-meta">Dec 17, 2025 – Jun 17, 2026 &nbsp;·&nbsp; 5 people &nbsp;·&nbsp; 60+ projects</span>
+    <nav>
+      <a href="#overview">Overview</a>
+      <a href="#worktype">Work</a>
+      <a href="#complexity">Complexity</a>
+      <a href="#backlog">Backlog</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+
+  <!-- ── SECTION 1: OVERVIEW ── -->
+  <section id="overview">
+    <div class="section-title">Six months at a glance</div>
+    <div class="section-sub">Click any number to open the matching Jira query. &nbsp;·&nbsp; "Declined" = Won't Do status, excluded from resolved count.</div>
+
+    <div class="stats">
+      <div class="sc">
+        <div class="sc-label">Tickets received</div>
+        <a class="sc-value" style="color:var(--blue)" href="https://number26-jira.atlassian.net/issues/?jql=project%20%3D%20JIRA%20AND%20created%20%3E%3D%20%222025-12-17%22%20AND%20created%20%3C%3D%20%222026-06-17%22%20ORDER%20BY%20created%20DESC" target="_blank">771</a>
+        <div class="sc-desc">from teams across N26</div>
+      </div>
+      <div class="sc">
+        <div class="sc-label">Truly resolved</div>
+        <a class="sc-value" style="color:var(--green)" href="https://number26-jira.atlassian.net/issues/?jql=project%20%3D%20JIRA%20AND%20statusCategory%20%3D%20Done%20AND%20status%20!%3D%20%22Won't%20Do%22%20AND%20created%20%3E%3D%20%222025-12-17%22%20AND%20created%20%3C%3D%20%222026-06-17%22%20ORDER%20BY%20resolutiondate%20DESC" target="_blank">563</a>
+        <div class="sc-desc">73% of all received</div>
+      </div>
+      <div class="sc">
+        <div class="sc-label">Declined</div>
+        <a class="sc-value" style="color:var(--gray)" href="https://number26-jira.atlassian.net/issues/?jql=project%20%3D%20JIRA%20AND%20status%20%3D%20%22Won't%20Do%22%20AND%20created%20%3E%3D%20%222025-12-17%22%20AND%20created%20%3C%3D%20%222026-06-17%22%20ORDER%20BY%20created%20DESC" target="_blank">33</a>
+        <div class="sc-desc">out of scope or deprioritised</div>
+      </div>
+      <div class="sc">
+        <div class="sc-label">Still open</div>
+        <a class="sc-value" style="color:var(--orange)" href="https://number26-jira.atlassian.net/issues/?jql=project%20%3D%20JIRA%20AND%20statusCategory%20in%20(new%2C%20indeterminate)%20AND%20created%20%3E%3D%20%222025-12-17%22%20AND%20created%20%3C%3D%20%222026-06-17%22%20ORDER%20BY%20created%20ASC" target="_blank">175</a>
+        <div class="sc-desc">from last 6 months alone</div>
+      </div>
+    </div>
+
+    <!-- Monthly flow chart -->
+    <div class="chart-box">
+      <div class="cb-title">Monthly flow — what came in vs what was done</div>
+      <div class="cb-sub">Stacked bars show outcome of each month's tickets. The gap between "Created" and the stacked bar is the residual open backlog.</div>
+      <div class="chart-wrap" style="height:300px"><canvas id="flowChart"></canvas></div>
+      <p class="footnote">* June is half-month only (Jun 1–17). Click a bar segment in the chart legend to toggle it. All monthly numbers link to live Jira queries in the table below.</p>
+    </div>
+
+    <!-- Monthly table -->
+    <div class="card" style="margin-top:14px">
+      <div style="overflow-x:auto">
+        <table>
+          <thead>
+            <tr>
+              <th>Month</th>
+              <th class="r">Created</th>
+              <th class="r">Resolved</th>
+              <th class="r">Declined</th>
+              <th class="r">Open</th>
+              <th class="r">Rate</th>
+            </tr>
+          </thead>
+          <tbody id="monthlyTbl"></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- ── SECTION 2: BUSINESS vs INTERNAL ── -->
+  <section id="worktype">
+    <div class="section-title">Business requests vs internal work</div>
+    <div class="section-sub"><strong>Business</strong> = type Request (stakeholder asks from other teams). &nbsp;<strong>Internal</strong> = Task, Story, Epic, Initiative (team's own improvement &amp; platform work). Both matter — but they behave very differently.</div>
+
+    <div class="bi-wrap">
+      <!-- Business card -->
+      <div class="bi-card business">
+        <div class="bi-header">
+          <div>
+            <div class="bi-type business">Business / Stakeholder</div>
+            <div class="bi-name">Incoming Requests</div>
+            <div class="bi-note" style="margin-top:6px">Direct asks from other teams — access, configs, boards, automations, integrations. Some are children of larger Epics.</div>
+          </div>
+        </div>
+        <div class="bi-stats">
+          <div class="bi-stat">
+            <a class="bi-stat-val" style="color:var(--blue)" href="https://number26-jira.atlassian.net/issues/?jql=project%20%3D%20JIRA%20AND%20issuetype%20%3D%20Request%20AND%20created%20%3E%3D%20%222025-12-17%22%20AND%20created%20%3C%3D%20%222026-06-17%22%20ORDER%20BY%20created%20DESC" target="_blank">~430</a>
+            <div class="bi-stat-lbl">received</div>
+          </div>
+          <div class="bi-stat">
+            <a class="bi-stat-val" style="color:var(--green)" href="https://number26-jira.atlassian.net/issues/?jql=project%20%3D%20JIRA%20AND%20issuetype%20%3D%20Request%20AND%20statusCategory%20%3D%20Done%20AND%20status%20!%3D%20%22Won't%20Do%22%20AND%20created%20%3E%3D%20%222025-12-17%22%20AND%20created%20%3C%3D%20%222026-06-17%22%20ORDER%20BY%20resolutiondate%20DESC" target="_blank">~347</a>
+            <div class="bi-stat-lbl">resolved</div>
+          </div>
+          <div class="bi-stat">
+            <a class="bi-stat-val" style="color:var(--orange)" href="https://number26-jira.atlassian.net/issues/?jql=project%20%3D%20JIRA%20AND%20issuetype%20%3D%20Request%20AND%20statusCategory%20in%20(new%2C%20indeterminate)%20AND%20created%20%3E%3D%20%222025-12-17%22%20AND%20created%20%3C%3D%20%222026-06-17%22%20ORDER%20BY%20created%20ASC" target="_blank">~58</a>
+            <div class="bi-stat-lbl">still open</div>
+          </div>
+        </div>
+        <div class="rate-bar-wrap">
+          <div style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.6px;color:var(--muted);margin-bottom:4px">Resolution by type</div>
+          <div class="rate-row">
+            <div class="rate-label"><span class="rate-name">Request (all)</span><span class="rate-pct" style="color:var(--green)">81%</span></div>
+            <div class="rate-bg"><div class="rate-fill" style="width:81%;background:var(--green)"></div></div>
+          </div>
+          <div class="rate-row">
+            <div class="rate-label"><span class="rate-name">Request (excl. declined)</span><span class="rate-pct" style="color:var(--green)">87%</span></div>
+            <div class="rate-bg"><div class="rate-fill" style="width:87%;background:#4ADE80"></div></div>
+          </div>
+        </div>
+        <div class="size-note">
+          📐 <strong>Size data:</strong> ~150 requests have a T-shirt size filled in — mostly S (50%) and M (37%), with L (13%). Size coverage is ~35% of requests, skewing towards smaller asks. This confirms most individual requests are quick, but the volume is the problem.
+        </div>
+      </div>
+
+      <!-- Internal card -->
+      <div class="bi-card internal">
+        <div class="bi-header">
+          <div>
+            <div class="bi-type internal">Internal / Strategic</div>
+            <div class="bi-name">Team's Own Work</div>
+            <div class="bi-note" style="margin-top:6px">Platform improvements, tooling changes, migrations, automations, knowledge work. Includes Epics that may contain both internal tasks <em>and</em> business requests as children.</div>
+          </div>
+        </div>
+        <div class="bi-stats">
+          <div class="bi-stat">
+            <a class="bi-stat-val" style="color:var(--purple)" href="https://number26-jira.atlassian.net/issues/?jql=project%20%3D%20JIRA%20AND%20issuetype%20in%20(Task%2C%20Story%2C%20Epic%2C%20Initiative)%20AND%20created%20%3E%3D%20%222025-12-17%22%20AND%20created%20%3C%3D%20%222026-06-17%22%20ORDER%20BY%20created%20DESC" target="_blank">~341</a>
+            <div class="bi-stat-lbl">created</div>
+          </div>
+          <div class="bi-stat">
+            <a class="bi-stat-val" style="color:var(--green)" href="https://number26-jira.atlassian.net/issues/?jql=project%20%3D%20JIRA%20AND%20issuetype%20in%20(Task%2C%20Story%2C%20Epic%2C%20Initiative)%20AND%20statusCategory%20%3D%20Done%20AND%20status%20!%3D%20%22Won't%20Do%22%20AND%20created%20%3E%3D%20%222025-12-17%22%20AND%20created%20%3C%3D%20%222026-06-17%22%20ORDER%20BY%20resolutiondate%20DESC" target="_blank">~216</a>
+            <div class="bi-stat-lbl">resolved</div>
+          </div>
+          <div class="bi-stat">
+            <a class="bi-stat-val" style="color:var(--orange)" href="https://number26-jira.atlassian.net/issues/?jql=project%20%3D%20JIRA%20AND%20issuetype%20in%20(Task%2C%20Story%2C%20Epic%2C%20Initiative)%20AND%20statusCategory%20in%20(new%2C%20indeterminate)%20AND%20created%20%3E%3D%20%222025-12-17%22%20AND%20created%20%3C%3D%20%222026-06-17%22%20ORDER%20BY%20created%20ASC" target="_blank">~117</a>
+            <div class="bi-stat-lbl">still open</div>
+          </div>
+        </div>
+        <div class="rate-bar-wrap">
+          <div style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.6px;color:var(--muted);margin-bottom:4px">Resolution by type</div>
+          <div class="rate-row">
+            <div class="rate-label"><span class="rate-name">Task</span><span class="rate-pct" style="color:var(--orange)">49%</span></div>
+            <div class="rate-bg"><div class="rate-fill" style="width:49%;background:var(--orange)"></div></div>
+          </div>
+          <div class="rate-row">
+            <div class="rate-label"><span class="rate-name">Epic</span><span class="rate-pct" style="color:var(--red)">17%</span></div>
+            <div class="rate-bg"><div class="rate-fill" style="width:17%;background:var(--red)"></div></div>
+          </div>
+          <div class="rate-row">
+            <div class="rate-label"><span class="rate-name">Initiative</span><span class="rate-pct" style="color:var(--red)">0%</span></div>
+            <div class="rate-bg"><div class="rate-fill" style="width:2%;background:var(--red)"></div></div>
+          </div>
+        </div>
+        <div class="alert alert-red" style="margin:0;font-size:12.5px">
+          <strong>0 of 6 Initiatives and only 5 of 30 Epics closed.</strong> The work with the highest long-term value barely moves. Operational requests consume all available bandwidth before the team can get to strategic work.
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ── SECTION 3: COMPLEXITY ── -->
+  <section id="complexity">
+    <div class="section-title">The hidden complexity</div>
+    <div class="section-sub">Ticket titles are not reliable indicators of effort. 12% of resolved work took more than 30 days — invisibly.</div>
+
+    <div class="chart-row wide-narrow" style="margin-bottom:16px">
+      <div class="chart-box">
+        <div class="cb-title">Resolution time distribution — 563 resolved tickets</div>
+        <div class="cb-sub">Median 5 days. But 1 in 8 tickets took over a month of calendar time.</div>
+        <div class="chart-wrap" style="height:200px"><canvas id="resChart"></canvas></div>
+      </div>
+      <div class="chart-box" style="display:flex;flex-direction:column;justify-content:center;gap:16px">
+        <div>
+          <div style="font-size:36px;font-weight:800;color:var(--green)">59%</div>
+          <div style="font-size:13px;color:var(--muted)">resolved within 1 week</div>
+        </div>
+        <div style="width:100%;height:1px;background:var(--border)"></div>
+        <div>
+          <div style="font-size:36px;font-weight:800;color:var(--orange)">12%</div>
+          <div style="font-size:13px;color:var(--muted)">took 30+ days to close</div>
+        </div>
+        <div style="width:100%;height:1px;background:var(--border)"></div>
+        <div>
+          <div style="font-size:36px;font-weight:800;color:var(--red)">22</div>
+          <div style="font-size:13px;color:var(--muted)">tickets took 90+ days</div>
+        </div>
+      </div>
+    </div>
+
+    <div style="font-size:14px;font-weight:600;margin-bottom:10px;margin-top:8px">Three real examples — what the calendar time hides</div>
+    <div class="iceberg-row" id="iceGrid"></div>
+  </section>
+
+  <!-- ── SECTION 4: BACKLOG ── -->
+  <section id="backlog">
+    <div class="section-title">The backlog that keeps growing</div>
+    <div class="section-sub">58 open items older than 6 months. 24 older than 1 year. The oldest has been waiting since December 2023.</div>
+
+    <div class="alert alert-orange">
+      <strong>Every month, demand outpaced resolution.</strong> Even in the best month (March 2026, 83% resolution rate), 15 tickets weren't completed. The total open backlog — combining recent unresolved and older items — is now <a class="jl" style="color:inherit" href="https://number26-jira.atlassian.net/issues/?jql=project%20%3D%20JIRA%20AND%20statusCategory%20in%20(new%2C%20indeterminate)%20ORDER%20BY%20created%20ASC" target="_blank">233 items</a>.
+    </div>
+
+    <div class="card">
+      <div style="overflow-x:auto">
+        <table>
+          <thead>
+            <tr>
+              <th>Ticket</th>
+              <th>Summary</th>
+              <th class="r">Age</th>
+              <th>Status</th>
+              <th>Type</th>
+            </tr>
+          </thead>
+          <tbody id="backlogTbl"></tbody>
+        </table>
+      </div>
+      <p class="footnote" style="padding:12px 14px">Showing 12 oldest open items (out of 58 items older than 6 months). <a href="https://number26-jira.atlassian.net/issues/?jql=project%20%3D%20JIRA%20AND%20statusCategory%20in%20(new%2C%20indeterminate)%20AND%20created%20%3C%3D%20%222025-12-17%22%20ORDER%20BY%20created%20ASC" target="_blank" style="color:var(--blue)">See all in Jira →</a></p>
+    </div>
+  </section>
+
+</main>
+
+<script>
+  const J = 'https://number26-jira.atlassian.net';
+  const jql = q => `${J}/issues/?jql=${encodeURIComponent(q)}`;
+
+  // ── DATA ─────────────────────────────────────────────────────────────
+  const monthly = [
+    { label:"Dec '25", full:'Dec 17–31, 2025', from:'2025-12-17', to:'2025-12-31', created:35,  resolved:34,  declined:1,  open:0  },
+    { label:'Jan',     full:'January 2026',    from:'2026-01-01', to:'2026-01-31', created:136, resolved:101, declined:5,  open:30 },
+    { label:'Feb',     full:'February 2026',   from:'2026-02-01', to:'2026-02-28', created:199, resolved:144, declined:15, open:40 },
+    { label:'Mar',     full:'March 2026',      from:'2026-03-01', to:'2026-03-31', created:109, resolved:91,  declined:3,  open:15 },
+    { label:'Apr',     full:'April 2026',      from:'2026-04-01', to:'2026-04-30', created:118, resolved:87,  declined:4,  open:27 },
+    { label:'May',     full:'May 2026',        from:'2026-05-01', to:'2026-05-31', created:103, resolved:74,  declined:3,  open:26 },
+    { label:'Jun',     full:'June 1–17, 2026', from:'2026-06-01', to:'2026-06-17', created:71,  resolved:32,  declined:2,  open:37 },
+  ];
+
+  const resBuckets = [
+    { label:'< 1 day',    count:131 },
+    { label:'1–7 days',   count:220 },
+    { label:'7–14 days',  count:91  },
+    { label:'14–30 days', count:81  },
+    { label:'30+ days',   count:73  },
+  ];
+
+  const iceItems = [
+    { key:'JIRA-9013', summary:'Service accounts discovery',       days:158, who:'Nico'   },
+    { key:'JIRA-9004', summary:'Jira/GChat integration assistance', days:129, who:'Shiv'   },
+    { key:'JIRA-9283', summary:'Implement a MVP in sandbox',        days:113, who:'Soheil' },
+  ];
+
+  const backlog = [
+    { key:'JIRA-6072', summary:'Integration with other services/tools used in N26', age:911, status:'In Progress', type:'Initiative', sc:'orange' },
+    { key:'JIRA-6500', summary:'Atlassian Harmonization Plan',                       age:795, status:'To Do',       type:'Initiative', sc:'gray'   },
+    { key:'JIRA-6501', summary:'Jira Harmonization Plan',                            age:795, status:'To Do',       type:'Epic',       sc:'gray'   },
+    { key:'JIRA-6502', summary:'Atlassian projects Harmonization Plan',              age:795, status:'In Progress', type:'Epic',       sc:'orange' },
+    { key:'JIRA-7015', summary:'ServiceNow – Jira integration [ICT Assets]',        age:649, status:'Blocked',     type:'Epic',       sc:'red'    },
+    { key:'JIRA-7072', summary:'KTBR Work',                                          age:628, status:'In Progress', type:'Initiative', sc:'orange' },
+    { key:'JIRA-7073', summary:'Process improvements',                               age:628, status:'In Progress', type:'Epic',       sc:'orange' },
+    { key:'JIRA-7220', summary:'Internal Improvement Projects',                      age:595, status:'In Progress', type:'Initiative', sc:'orange' },
+    { key:'JIRA-7319', summary:'List all fields to clean-up',                        age:571, status:'To Do',       type:'Task',       sc:'gray'   },
+    { key:'JIRA-7491', summary:'Atlassian Pills on PTX Town Hall',                   age:512, status:'In Review',   type:'Epic',       sc:'blue'   },
+    { key:'JIRA-7780', summary:'Atlassian Sites and Environments',                   age:440, status:'Blocked',     type:'Epic',       sc:'red'    },
+    { key:'JIRA-7886', summary:'Rovo rollout',                                       age:417, status:'In Review',   type:'Epic',       sc:'blue'   },
+  ];
+
+  // ── RENDER MONTHLY TABLE ─────────────────────────────────────────────
+  const tbl = document.getElementById('monthlyTbl');
+  monthly.forEach(m => {
+    const rate = Math.round(m.resolved / m.created * 100);
+    const rateClass = rate >= 80 ? 'pill-green' : rate >= 65 ? 'pill pill-orange' : 'pill pill-red';
+    const createdUrl = jql(`project = JIRA AND created >= "${m.from}" AND created <= "${m.to}" ORDER BY created DESC`);
+    const resolvedUrl = jql(`project = JIRA AND statusCategory = Done AND status != "Won't Do" AND created >= "${m.from}" AND created <= "${m.to}" ORDER BY resolutiondate DESC`);
+    const declinedUrl = jql(`project = JIRA AND status = "Won't Do" AND created >= "${m.from}" AND created <= "${m.to}" ORDER BY created DESC`);
+    const openUrl     = jql(`project = JIRA AND statusCategory in (new, indeterminate) AND created >= "${m.from}" AND created <= "${m.to}" ORDER BY created ASC`);
+    tbl.innerHTML += `<tr>
+      <td><strong>${m.full}</strong></td>
+      <td class="r"><a class="jl" style="color:var(--blue)"   href="${createdUrl}"  target="_blank">${m.created}</a></td>
+      <td class="r"><a class="jl" style="color:var(--green)"  href="${resolvedUrl}" target="_blank">${m.resolved}</a></td>
+      <td class="r"><a class="jl" style="color:var(--gray)"   href="${declinedUrl}" target="_blank">${m.declined}</a></td>
+      <td class="r"><a class="jl" style="color:var(--orange)" href="${openUrl}"     target="_blank">${m.open}</a></td>
+      <td class="r"><span class="pill ${rateClass}">${rate}%</span></td>
+    </tr>`;
+  });
+  const totals = monthly.reduce((a,m) => ({ created:a.created+m.created, resolved:a.resolved+m.resolved, declined:a.declined+m.declined, open:a.open+m.open }), {created:0,resolved:0,declined:0,open:0});
+  tbl.innerHTML += `<tr style="font-weight:700;background:var(--bg)">
+    <td>Total</td>
+    <td class="r"><a class="jl" style="color:var(--blue)"   href="${jql('project = JIRA AND created >= "2025-12-17" AND created <= "2026-06-17" ORDER BY created DESC')}"  target="_blank">${totals.created}</a></td>
+    <td class="r"><a class="jl" style="color:var(--green)"  href="${jql('project = JIRA AND statusCategory = Done AND status != "Won\'t Do" AND created >= "2025-12-17" AND created <= "2026-06-17" ORDER BY resolutiondate DESC')}" target="_blank">${totals.resolved}</a></td>
+    <td class="r"><a class="jl" style="color:var(--gray)"   href="${jql('project = JIRA AND status = "Won\'t Do" AND created >= "2025-12-17" AND created <= "2026-06-17" ORDER BY created DESC')}" target="_blank">${totals.declined}</a></td>
+    <td class="r"><a class="jl" style="color:var(--orange)" href="${jql('project = JIRA AND statusCategory in (new, indeterminate) AND created >= "2025-12-17" AND created <= "2026-06-17" ORDER BY created ASC')}" target="_blank">${totals.open}</a></td>
+    <td class="r"><span class="pill pill-orange">73%</span></td>
+  </tr>`;
+
+  // ── RENDER ICEBERG ───────────────────────────────────────────────────
+  const ig = document.getElementById('iceGrid');
+  iceItems.forEach(t => {
+    ig.innerHTML += `<div class="ice-card">
+      <div class="ice-top">
+        <a class="ice-key" href="${J}/browse/${t.key}" target="_blank">${t.key}</a>
+        <div class="ice-days"><div class="ice-days-num">${t.days}</div><div class="ice-days-lbl">days</div></div>
+      </div>
+      <div class="ice-summary">"${t.summary}"</div>
+      <div class="ice-meta"><span>👤 ${t.who}</span><span class="pill pill-green" style="font-size:10px">resolved</span></div>
+    </div>`;
+  });
+
+  // ── RENDER BACKLOG TABLE ─────────────────────────────────────────────
+  const bt = document.getElementById('backlogTbl');
+  const maxAge = Math.max(...backlog.map(i => i.age));
+  backlog.forEach(i => {
+    const pct = Math.round(i.age / maxAge * 100);
+    const barColor = i.age >= 700 ? '#DC2626' : i.age >= 500 ? '#EA580C' : '#CA8A04';
+    const statusClass = { orange:'pill-orange', red:'pill-red', blue:'pill-blue', gray:'pill-gray' }[i.sc] || 'pill-gray';
+    bt.innerHTML += `<tr>
+      <td><a class="mono" href="${J}/browse/${i.key}" target="_blank">${i.key}</a></td>
+      <td>${i.summary}</td>
+      <td class="r" style="min-width:140px">
+        <div class="age-bar-wrap">
+          <div class="age-bg"><div class="age-fill" style="width:${pct}%;background:${barColor}"></div></div>
+          <span class="age-num" style="color:${barColor}">${i.age}d</span>
+        </div>
+      </td>
+      <td><span class="pill ${statusClass}">${i.status}</span></td>
+      <td style="color:var(--muted);font-size:12px">${i.type}</td>
+    </tr>`;
+  });
+
+  // ── CHARTS ───────────────────────────────────────────────────────────
+  Chart.defaults.font.family = "-apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif";
+  Chart.defaults.color = '#64748B';
+
+  // 1. Monthly flow — stacked bar + created line
+  new Chart(document.getElementById('flowChart'), {
+    data: {
+      labels: monthly.map(m => m.label),
+      datasets: [
+        {
+          type: 'line',
+          label: 'Created (demand)',
+          data: monthly.map(m => m.created),
+          borderColor: '#2563EB', backgroundColor: 'transparent',
+          borderWidth: 2.5, pointRadius: 5, pointBackgroundColor: '#2563EB',
+          tension: .3, order: 0,
+        },
+        { type:'bar', label:'Resolved',  data: monthly.map(m => m.resolved), backgroundColor:'#4ADE80', borderRadius:4, borderSkipped:false, stack:'s', order:1 },
+        { type:'bar', label:'Declined',  data: monthly.map(m => m.declined), backgroundColor:'#CBD5E1', borderRadius:0, borderSkipped:false, stack:'s', order:1 },
+        { type:'bar', label:'Still Open',data: monthly.map(m => m.open),     backgroundColor:'#FB923C', borderRadius:[4,4,0,0], borderSkipped:false, stack:'s', order:1 },
+      ]
+    },
+    options: {
+      responsive: true, maintainAspectRatio: false,
+      plugins: {
+        legend: { position:'top', labels:{ boxWidth:12, padding:16 } },
+        tooltip: { mode:'index', intersect:false }
+      },
+      scales: {
+        x: { grid:{ display:false } },
+        y: { grid:{ color:'#F1F5F9' }, beginAtZero:true }
+      }
+    }
+  });
+
+  // 2. Resolution time
+  new Chart(document.getElementById('resChart'), {
+    type: 'bar',
+    data: {
+      labels: resBuckets.map(b => b.label),
+      datasets: [{
+        data: resBuckets.map(b => b.count),
+        backgroundColor: ['#4ADE80','#86EFAC','#FCD34D','#FB923C','#F87171'],
+        borderRadius: 6,
+      }]
+    },
+    options: {
+      responsive: true, maintainAspectRatio: false,
+      plugins: { legend:{ display:false }, tooltip:{ callbacks:{ label: ctx => ` ${ctx.raw} tickets` } } },
+      scales: {
+        x: { grid:{ display:false } },
+        y: { grid:{ color:'#F1F5F9' }, beginAtZero:true }
+      }
+    }
+  });
+</script>
+</body>
+</html>
